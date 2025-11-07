@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Halaman Unduh Foto</title>
+  <link rel="stylesheet" href="gaya.css" />
+</head>
+<body>
+  <div class="container">
+    <h2>🔐 Halaman Unduh Foto</h2>
+
+    <div id="loginSection">
+      <p>Masukkan sandi untuk membuka halaman unduh:</p>
+      <input type="password" id="passwordInput" placeholder="Masukkan sandi..." />
+      <button id="enterBtn">Masuk</button>
+    </div>
+
+    <div id="downloadSection" style="display:none;">
+      <h3>Daftar Foto</h3>
+      <div id="photoListDownload"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module">
+    const supabaseUrl = "https://wmtjbrpvnuapijjnmbwt.supabase.co";
+    const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndtdGpicnB2bnVhcGlqam5tYnd0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjI1MDA4NzcsImV4cCI6MjA3ODA3Njg3N30.spviwgTzMsrnBrJWAsoHb4FHWoMioVphC2Cks3SGwlY";
+    const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+    const passwordBenar = "azuradera12";
+
+    const enterBtn = document.getElementById("enterBtn");
+    const photoListDownload = document.getElementById("photoListDownload");
+    enterBtn.addEventListener("click", checkPassword);
+
+    async function checkPassword() {
+      const input = document.getElementById("passwordInput").value;
+      if (input === passwordBenar) {
+        document.getElementById("loginSection").style.display = "none";
+        document.getElementById("downloadSection").style.display = "block";
+        await loadAllPhotos();
+      } else {
+        alert("❌ Sandi salah!");
+      }
+    }
+    window.checkPassword = checkPassword;
+
+    // Ambil semua folder di root bucket, lalu tiap folder ambil file-nya
+    async function loadAllPhotos() {
+      photoListDownload.innerHTML = "";
+      // list root (hitung folder user)
+      const { data: rootList, error: rootErr } = await supabase.storage.from("photos").list("", { limit: 500 });
+      if (rootErr) {
+        console.error("Gagal list root:", rootErr);
+        photoListDownload.innerText = "Gagal memuat daftar foto.";
+        return;
+      }
+      // setiap item di root biasanya folder user (uuid)
+      for (const folder of rootList) {
+        // jika item adalah folder, biasanya kita perlu list(folder.name + "/")
+        // Supabase kadang mengembalikan objek file langsung; kita aman coba list folder
+        const folderName = folder.name;
+        try {
+          const { data: files, error: filesErr } = await supabase.storage.from("photos").list(folderName + "/", { limit: 500 });
+          if (filesErr) {
+            console.warn("Gagal list folder", folderName, filesErr);
+            continue;
+          }
+          for (const f of files) {
+            const filePath = `${folderName}/${f.name}`;
+            const { data: urlData } = supabase.storage.from("photos").getPublicUrl(filePath);
+            const publicUrl = urlData.publicUrl;
+
+            const wrapper = document.createElement("div");
+            wrapper.style.marginBottom = "12px";
+
+            const img = document.createElement("img");
+            img.src = publicUrl;
+            img.alt = f.name;
+            img.style.width = "200px";
+            img.style.display = "block";
+
+            const a = document.createElement("a");
+            a.href = publicUrl;
+            a.textContent = `⬇️ Unduh ${f.name}`;
+            a.target = "_blank";
+            a.style.display = "inline-block";
+            a.style.marginTop = "6px";
+
+            wrapper.appendChild(img);
+            wrapper.appendChild(a);
+            photoListDownload.appendChild(wrapper);
+          }
+        } catch (e) {
+          console.error("Exception when listing folder", folderName, e);
+        }
+      }
+    }
+  </script>
+</body>
+</html>

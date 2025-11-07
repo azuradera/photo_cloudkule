@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Secure Photo Upload</title>
+  <link rel="stylesheet" href="gaya.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>🔒 Secure Photo Upload</h1>
+
+    <div id="auth-section">
+      <h3>Login / Daftar</h3>
+      <input type="email" id="email" placeholder="Email" />
+      <input type="password" id="password" placeholder="Password" />
+      <button id="loginBtn">Login</button>
+      <button id="registerBtn">Daftar</button>
+    </div>
+
+    <div id="upload-section" style="display:none;">
+      <p id="welcome"></p>
+      <input type="file" id="photoInput" accept="image/*" />
+      <button id="uploadBtn">Upload Foto</button>
+      <p><a href="unduh.html">🔐 Lihat & Unduh Foto</a></p>
+      <button id="logoutBtn">Logout</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="kilo.js"></script>
+</body>
+</html>
